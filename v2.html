@@ -113,9 +113,6 @@ em,.proof strong{font:900 28px/1 Arial,sans-serif;color:#f9681a}
 .poster-actions small{display:inline-block;color:#868578;font-size:11px}
 .archive{margin-top:8px;font-size:15px}
 .scan-start{display:flex;width:90%;margin:12px auto 18px;gap:8px}
-.scan-next{margin-top:8px}
-.collected .archive{margin:2px 8px 0 0;font-size:14px}
-.collected .poster{max-height:calc(95vh - 198px - env(safe-area-inset-bottom));max-height:calc(95dvh - 198px - env(safe-area-inset-bottom))}
 .viewfinder{position:relative;margin:4px auto 14px;width:min(100%,45vh);aspect-ratio:1;background:#25261d;border-radius:20px;overflow:hidden}
 .viewfinder video{display:block;width:100%;height:100%;object-fit:cover}
 .scan-frame{position:absolute;inset:10%;border:2px solid var(--lime);border-radius:15px;box-shadow:0 0 0 100vmax #0005;pointer-events:none}
@@ -10698,7 +10695,7 @@ const title=()=>`<header><div class="row"><h1>${[..."小流浪守护计划"].map
 function intro(){
   return `<div class="intro">
     ${button("share",icon("camera")+"拍纸板动物，发小红书笔记<b>+"+S+" 分</b>","how")}
-    ${button("openScan",icon("scan")+"扫一扫，点亮一只新动物<b>+"+P+" 分</b>","how")}
+    <div class="how">${icon("scan")}每扫码点亮一只新动物<b>+${P} 分</b></div>
     <p>分享和收集可叠加，分享仅限首次加分</p>
   </div>`;
 }
@@ -10887,31 +10884,29 @@ function pause(){
   if(!link || !layer.querySelector(".pause"))return;
   link.dataset.paused="true";
   clearInterval(interval);
-  link.textContent="查看真实档案 ›";
+  link.textContent="查看主站详情 ›";
   layer.querySelector(".pause").textContent="自动跳转已停止";
 }
 function poster(a,message=""){
   const name=esc(a.name);
-  const more=button("openScan",icon("scan")+"扫下一只","primary scan-next");
   if(a.mock) {
     show(name+" · 示例海报",`<div class="mock"><img src="${picture(a)}" alt="${name}"><h2>${name}</h2>
-      <p>AI 示例动物，暂未接入真实档案</p></div><p>${message||"仅供体验点亮和积分玩法。"}</p>${message?more:button("close","回到收集册")}`);
+      <p>AI 示例动物，暂未接入真实档案</p></div><p>${message||"仅供体验点亮和积分玩法。"}</p>${button("close","回到收集册")}`);
     return;
   }
   const source=asset(a.poster||"assets/"+a.code+"-poster.webp");
   show(name,`<img class="poster" alt="${name}领养海报" src="${source}">
     <div class="poster-actions">
     <p>${message||(state.found.has(a.code)?"已经点亮":"扫码才能点亮，查看海报不计分")}</p>
-    ${message?more:""}
-    <a class="${message?"text":"primary"} archive" href="${profile(a)}">查看真实档案 ›</a>
-    ${message?"":button("pause","轻触海报停止跳转","pause")}
+    <a class="primary archive" href="${profile(a)}">查看主站详情 ›</a>
+    ${button("pause","轻触海报停止跳转","pause")}
     ${sample?'<small>历史海报 · 以主站最新信息为准</small>':""}
-    </div>`,"poster-sheet"+(message?" collected":""));
+    </div>`,"poster-sheet");
   const poster=layer.querySelector(".poster"), link=layer.querySelector(".archive");
   function start(){
     if(!link.isConnected||link.dataset.paused||document.hidden)return;
     let left=cfg.seconds;
-    const countdown=()=>{link.textContent=`查看真实档案（${left} 秒后自动前往）`;};
+    const countdown=()=>{link.textContent=`查看主站详情（${left} 秒后自动跳转）`;};
     countdown();
     interval=setInterval(()=>{
       if(document.hidden||!link.isConnected){pause();return;}
@@ -10919,8 +10914,8 @@ function poster(a,message=""){
       else {const url=link.href;hide();location.assign(url);}
     },1000);
   }
-  if(!message)poster.onload=start;
-  poster.onerror=()=>{pause();poster.alt="海报暂时无法显示，请查看真实档案";};
+  poster.onload=start;
+  poster.onerror=()=>{pause();poster.alt="海报暂时无法显示，请查看主站详情";};
 }
 function openScan(){
   show("扫一扫",window.guardScanner.markup,"scanner");
